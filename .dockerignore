@@ -1,0 +1,14 @@
+node_modules
+vendor
+.git
+.gitignore
+.env
+.env.backup
+.phpunit.result.cache
+storage/*.key
+bootstrap/cache/*
+*.log
+.DS_Store
+Thumbs.db
+
+
