@@ -246,8 +246,12 @@ export default function SharedCreateLinkPage() {
                             </div>
                         </section>
 
-                        {form.errors.share && (
-                            <p className="text-sm text-destructive">{form.errors.share}</p>
+                        {Object.keys(form.errors).length > 0 && (
+                            <div className="space-y-2">
+                                {Object.entries(form.errors).map(([key, value]) => (
+                                    <p key={key} className="text-sm text-destructive">{String(value)}</p>
+                                ))}
+                            </div>
                         )}
 
                         <div className="flex justify-end">

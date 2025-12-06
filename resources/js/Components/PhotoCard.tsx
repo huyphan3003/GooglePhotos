@@ -59,6 +59,11 @@ export function PhotoCard({
 
     const hasLocation = Boolean(photo.location);
 
+    // Determine which image URL to use (thumbnail > optimized > original)
+    const imageUrl = useMemo(() => {
+        return  photo.originalUrl ;
+    }, [ photo.originalUrl]);
+
     const actionButtons = variant === 'trash'
         ? [
               {
@@ -127,9 +132,9 @@ export function PhotoCard({
                 onClick={() => onClick?.(photo)}
                 style={{ aspectRatio }}
             >
-                {photo.thumbnailUrl ? (
+                {imageUrl ? (
                     <img
-                        src={photo.thumbnailUrl}
+                        src={imageUrl}
                         alt={photo.title ?? 'Ảnh'}
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                         loading="lazy"
@@ -137,11 +142,10 @@ export function PhotoCard({
                 ) : (
                     <div
                         className="flex h-full w-full items-center justify-center bg-gradient-to-br from-muted to-muted/60 text-muted-foreground"
-                        style={
-                            photo.dominantColor
+                            style={photo.dominantColor
                                 ? {
-                                      background: `linear-gradient(135deg, ${photo.dominantColor}, rgba(255,255,255,0.7))`,
-                                  }
+                                    background: `linear-gradient(135deg, ${photo.dominantColor}, rgba(255,255,255,0.7))`,
+                                }
                                 : undefined
                         }
                     >

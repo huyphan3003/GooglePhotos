@@ -58,21 +58,21 @@ if (typeof window !== 'undefined') {
     };
 
     // Listen for Inertia responses để cập nhật CSRF token
-    router.on('success', (event) => {
+    router.on('success', (event: any) => {
         // Cập nhật token từ response nếu có
         const response = event.detail.page;
         if (response?.props?.csrf) {
-            updateCsrfToken(response.props.csrf);
+            updateCsrfToken(String(response.props.csrf));
         }
     });
 
     // Handle 419 errors - tự động retry với token mới
-    router.on('error', (errors) => {
+    router.on('error', (errors: any) => {
         const error = errors.detail;
-        if (error?.status === 419 || error?.message?.includes('CSRF')) {
+        if ((error as any)?.status === 419 || (error as any)?.message?.includes('CSRF')) {
             // Lấy token mới từ response header nếu có
-            const newToken = error.response?.headers?.['x-csrf-token'] || 
-                           error.response?.headers?.['X-CSRF-TOKEN'];
+            const newToken = (error as any)?.response?.headers?.['x-csrf-token'] ||
+                (error as any)?.response?.headers?.['X-CSRF-TOKEN'];
             
             if (newToken) {
                 updateCsrfToken(newToken);

@@ -301,11 +301,11 @@ export default function FriendsIndexPage() {
                             {inviteForm.errors['emails.0'] && (
                                 <p className="text-sm text-destructive">{inviteForm.errors['emails.0']}</p>
                             )}
-                            {Object.keys(inviteForm.errors)
-                                .filter((key) => key.startsWith('emails.'))
-                                .map((key) => (
+                            {Object.entries(inviteForm.errors)
+                                .filter(([key]) => key.startsWith('emails.'))
+                                .map(([key, error]) => (
                                     <p key={key} className="text-sm text-destructive">
-                                        {inviteForm.errors[key]}
+                                        {Array.isArray(error) ? error[0] : error}
                                     </p>
                                 ))}
                         </div>
@@ -381,7 +381,7 @@ export default function FriendsIndexPage() {
                                     key={friend.id}
                                     profile={friend}
                                     variant="friend"
-                                    onUnfriend={handleUnfriend}
+                                    onUnfriend={() => handleUnfriend(friend.id)}
                                     isProcessing={processingIds.has(friend.id)}
                                 />
                             ))}
@@ -495,7 +495,7 @@ function FriendCard({
     onSendRequest?: () => void;
     onAccept?: () => void;
     onDeny?: () => void;
-    onUnfriend?: () => void;
+        onUnfriend?: (userId: number) => void;
     isProcessing?: boolean;
 }) {
     const initials = profile.name
@@ -540,7 +540,11 @@ function FriendCard({
                             variant="ghost"
                             size="sm"
                             className="h-7 gap-1 text-xs"
-                            onClick={onUnfriend}
+                            onClick={() => {
+                                if (onUnfriend) {
+                                    onUnfriend(profile.id);
+                                }
+                            }}
                             disabled={isProcessing}
                         >
                             {isProcessing ? (
