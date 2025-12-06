@@ -162,8 +162,8 @@ export default function PhotosIndexPage() {
                 preserveScroll: true,
                 only: ['groups', 'pagination'],
                 onSuccess: (page) => {
-                    const newGroups = (page.props as PhotosIndexProps).groups ?? [];
-                    const pagination = (page.props as PhotosIndexProps).pagination;
+                    const newGroups = (page.props as unknown as PhotosIndexProps).groups ?? [];
+                    const pagination = (page.props as unknown as PhotosIndexProps).pagination;
 
                     // Merge new groups with existing groups
                     setGroups((prevGroups) => {
@@ -645,7 +645,7 @@ function PhotoPreviewDialog({
 
     return (
         <Dialog open={true} onOpenChange={onOpenChange}>
-            <DialogContent className="flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden border-0 bg-background/95 p-0 text-foreground">
+            <DialogContent className="flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden border-0 bg-background/95 p-0 text-foreground rounded-xl">
                 <DialogHeader className="sr-only">
                     <DialogTitle>{photo.title ?? 'Xem ảnh'}</DialogTitle>
                     <DialogDescription>
@@ -657,11 +657,11 @@ function PhotoPreviewDialog({
                         {photo.location && ` tại ${photo.location}`}
                     </DialogDescription>
                 </DialogHeader>
-                <div className="grid h-full grid-cols-1 md:grid-cols-[2fr,1fr]">
-                        <div className="relative flex items-center justify-center bg-black">
-                            {photo.optimizedUrl ? (
+                <div className="grid h-full grid-cols-1 md:grid-cols-[2fr,1fr]  ">
+                        <div className="relative flex items-center justify-center ">
+                            {photo.originalUrl ?  (
                                 <img
-                                    src={photo.optimizedUrl}
+                                    src={photo.originalUrl}
                                     alt={photo.title ?? 'Ảnh'}
                                     className="max-h-full max-w-full object-contain"
                                 />

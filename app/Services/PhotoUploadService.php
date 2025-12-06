@@ -18,13 +18,26 @@ use UnexpectedValueException;
 
 class PhotoUploadService
 {
-    protected ImageManager $images;
+    protected ?ImageManager $images;
     protected AutoAlbumService $autoAlbums;
+    protected bool $gdAvailable;
 
     public function __construct(AutoAlbumService $autoAlbums)
     {
-        $this->images = new ImageManager(new GdDriver());
         $this->autoAlbums = $autoAlbums;
+        $this->gdAvailable = extension_loaded('gd');
+        
+        if ($this->gdAvailable) {
+            try {
+                $this->images = new ImageManager(new GdDriver());
+            } catch (\Throwable $e) {
+                logger()->warning('gd-driver-initialization-failed', ['message' => $e->getMessage()]);
+                $this->gdAvailable = false;
+                $this->images = null;
+            }
+        } else {
+            $this->images = null;
+        }
     }
 
     public function store(User $user, UploadedFile $file): Photo
@@ -49,19 +62,27 @@ class PhotoUploadService
 
             $metadata = $this->extractMetadata($file, $mediaType);
 
-            if ($mediaType === 'photo' || $mediaType === 'gif') {
-                $image = $this->images->read($file->getRealPath());
-                $width = $image->width();
-                $height = $image->height();
+            if (($mediaType === 'photo' || $mediaType === 'gif') && $this->gdAvailable && $this->images) {
+                try {
+                    $image = $this->images->read($file->getRealPath());
+                    $width = $image->width();
+                    $height = $image->height();
 
-                if ($optimizedBinary = $this->createOptimizedImage($image)) {
-                    $optimizedPath = "$baseDirectory/{$uuid}-optimized.jpg";
-                    Storage::disk('photos')->put($optimizedPath, $optimizedBinary);
-                }
+                    if ($optimizedBinary = $this->createOptimizedImage($image)) {
+                        $optimizedPath = "$baseDirectory/{$uuid}-optimized.jpg";
+                        Storage::disk('photos')->put($optimizedPath, $optimizedBinary);
+                    }
 
-                if ($thumbnailBinary = $this->createThumbnail($image)) {
-                    $thumbnailPath = "$baseDirectory/{$uuid}-thumb.jpg";
-                    Storage::disk('photos')->put($thumbnailPath, $thumbnailBinary);
+                    if ($thumbnailBinary = $this->createThumbnail($image)) {
+                        $thumbnailPath = "$baseDirectory/{$uuid}-thumb.jpg";
+                        Storage::disk('photos')->put($thumbnailPath, $thumbnailBinary);
+                    }
+                } catch (\Throwable $e) {
+                    logger()->warning('image-processing-failed', [
+                        'file' => $file->getClientOriginalName(),
+                        'message' => $e->getMessage(),
+                    ]);
+                    // Continue without thumbnails/optimization if processing fails
                 }
             }
 

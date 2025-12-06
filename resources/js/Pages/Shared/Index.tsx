@@ -131,7 +131,7 @@ function SharedCard({ item }: { item: SharedItem }) {
                         </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                        {item.totalItems} mục • Cập nhật {formatDate(item.lastActivity)}
+                        {item.totalItems} mục • Cập nhật {item.lastActivity ? formatDate(item.lastActivity) : 'N/A'}
                     </p>
                 </div>
             </div>
